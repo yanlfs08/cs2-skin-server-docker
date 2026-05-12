@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CS2 Skin Configurator</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg:       #0b0b10;
+  --surface:  #13131c;
+  --card:     #1a1a26;
+  --border:   #2a2a40;
+  --accent:   #f0a800;
+  --accent2:  #e05c00;
+  --text:     #e2e2f0;
+  --muted:    #6b6b8a;
+  --fn:       #4caf82;
+  --mw:       #74c3e0;
+  --ft:       #e0b84a;
+  --ww:       #e07a3a;
+  --bs:       #c0392b;
+  --r-mil:    #4b69ff;
+  --r-res:    #8847ff;
+  --r-class:  #d32ce6;
+  --r-cov:    #eb4b4b;
+  --r-econ:   #cccccc;
+  --r-ind:    #b0c3d9;
+}
+
+body { background: var(--bg); color: var(--text); font-family: 'Segoe UI', system-ui, sans-serif; min-height: 100vh; }
+
+/* ── LOGIN ── */
+#login-page {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  min-height: 100vh; gap: 32px;
+}
+#login-page h1 { font-size: 2.2rem; font-weight: 700; letter-spacing: 0.05em; }
+#login-page h1 span { color: var(--accent); }
+#login-page p { color: var(--muted); font-size: 1rem; }
+.btn-steam {
+  display: flex; align-items: center; gap: 12px;
+  background: #171a21; border: 1px solid #3d6085; color: #c6d4df;
+  padding: 14px 28px; border-radius: 6px; font-size: 1rem; font-weight: 600;
+  text-decoration: none; transition: background .2s, border-color .2s;
+}
+.btn-steam:hover { background: #2a3a4a; border-color: #66a0c8; }
+.btn-steam svg { width: 26px; height: 26px; }
+
+/* ── APP SHELL ── */
+#app { display: none; flex-direction: column; min-height: 100vh; }
+
+header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 12px 24px; background: var(--surface); border-bottom: 1px solid var(--border);
+  position: sticky; top: 0; z-index: 100;
+}
+.logo { font-size: 1.1rem; font-weight: 700; color: var(--text); }
+.logo span { color: var(--accent); }
+.user-bar { display: flex; align-items: center; gap: 12px; }
+.user-bar img { width: 36px; height: 36px; border-radius: 50%; border: 2px solid var(--border); }
+.user-name { font-size: 0.9rem; color: var(--muted); }
+.btn-logout {
+  background: transparent; border: 1px solid var(--border); color: var(--muted);
+  padding: 6px 14px; border-radius: 6px; cursor: pointer; font-size: 0.85rem; transition: all .2s;
+}
+.btn-logout:hover { border-color: var(--accent2); color: var(--accent2); }
+
+/* ── LAYOUT PRINCIPAL ── */
+.main-layout { display: flex; flex: 1; height: calc(100vh - 61px); overflow: hidden; }
+
+/* ── SIDEBAR ── */
+.sidebar {
+  width: 220px; background: var(--surface); border-right: 1px solid var(--border);
+  padding: 16px 8px; overflow-y: auto; flex-shrink: 0;
+}
+.sidebar-title { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); padding: 4px 12px 8px; }
+.cat-btn {
+  display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px 12px;
+  background: transparent; border: none; color: var(--muted); text-align: left;
+  border-radius: 6px; cursor: pointer; font-size: 0.9rem; transition: all .15s;
+}
+.cat-btn:hover { background: var(--card); color: var(--text); }
+.cat-btn.active { background: rgba(240,168,0,0.12); color: var(--accent); font-weight: 600; }
+.cat-icon { width: 20px; height: 20px; object-fit: contain; opacity: 0.7; }
+.cat-btn.active .cat-icon { opacity: 1; }
+
+/* ── WEAPON GRID ── */
+.weapons-panel { flex: 1; overflow-y: auto; padding: 20px; }
+.section-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+.section-head h2 { font-size: 1.1rem; font-weight: 600; }
+.btn-reset-all {
+  background: transparent; border: 1px solid #c0392b44; color: #c0392b;
+  padding: 6px 14px; border-radius: 6px; cursor: pointer; font-size: 0.8rem; transition: all .2s;
+}
+.btn-reset-all:hover { background: #c0392b22; }
+
+.weapon-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px; }
+
+.weapon-card {
+  background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+  padding: 12px; cursor: pointer; transition: all .2s; position: relative; text-align: center;
+}
+.weapon-card:hover { border-color: var(--accent); background: #1e1e2e; transform: translateY(-2px); }
+.weapon-card.has-skin { border-color: #2a4a2a; background: #141e14; }
+.weapon-card.selected { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(240,168,0,0.2); }
+
+.weapon-card img { width: 100%; height: 70px; object-fit: contain; margin-bottom: 8px; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.5)); }
+.weapon-card .wname { font-size: 0.8rem; font-weight: 600; color: var(--text); }
+.weapon-card .wskin { font-size: 0.7rem; color: var(--muted); margin-top: 3px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.weapon-card .wear-badge {
+  position: absolute; top: 8px; right: 8px;
+  font-size: 0.6rem; font-weight: 700; padding: 2px 5px; border-radius: 4px;
+  text-transform: uppercase;
+}
+.wear-fn  { background: #1a3d2e; color: var(--fn);  }
+.wear-mw  { background: #1a2e3d; color: var(--mw);  }
+.wear-ft  { background: #3d3016; color: var(--ft);  }
+.wear-ww  { background: #3d2416; color: var(--ww);  }
+.wear-bs  { background: #3d1616; color: var(--bs);  }
+
+/* ── PAINEL DE CONFIGURAÇÃO ── */
+.config-panel {
+  width: 360px; background: var(--surface); border-left: 1px solid var(--border);
+  display: flex; flex-direction: column; overflow: hidden; flex-shrink: 0;
+}
+.config-empty {
+  flex: 1; display: flex; flex-direction: column; align-items: center;
+  justify-content: center; color: var(--muted); gap: 12px; padding: 24px; text-align: center;
+}
+.config-empty svg { opacity: 0.3; }
+.config-content { flex: 1; overflow-y: auto; padding: 20px; }
+.config-wname { font-size: 1rem; font-weight: 700; margin-bottom: 16px; }
+
+/* Buscador de skins */
+.skin-search-wrap { position: relative; margin-bottom: 12px; }
+.skin-search {
+  width: 100%; padding: 9px 12px 9px 36px; background: var(--card);
+  border: 1px solid var(--border); border-radius: 8px; color: var(--text); font-size: 0.9rem;
+}
+.skin-search:focus { outline: none; border-color: var(--accent); }
+.skin-search-wrap svg { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); opacity: 0.4; }
+
+.skin-list { max-height: 260px; overflow-y: auto; margin-bottom: 16px; }
+.skin-item {
+  display: flex; align-items: center; gap: 10px; padding: 8px 10px;
+  border-radius: 8px; cursor: pointer; transition: background .15s;
+}
+.skin-item:hover { background: var(--card); }
+.skin-item.selected { background: rgba(240,168,0,0.08); outline: 1px solid rgba(240,168,0,0.3); }
+.skin-item img { width: 60px; height: 40px; object-fit: contain; flex-shrink: 0; }
+.skin-info { flex: 1; min-width: 0; }
+.skin-info .sname { font-size: 0.82rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.skin-info .spaint { font-size: 0.7rem; color: var(--muted); }
+.rarity-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+
+.config-section { margin-bottom: 16px; }
+.config-label { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
+.config-label span { color: var(--text); font-size: 0.85rem; text-transform: none; letter-spacing: 0; font-weight: 600; }
+
+/* Wear slider */
+.wear-slider { width: 100%; accent-color: var(--accent); cursor: pointer; }
+.wear-labels { display: flex; justify-content: space-between; margin-top: 4px; font-size: 0.65rem; color: var(--muted); }
+
+.config-row { display: flex; gap: 10px; }
+.config-input {
+  flex: 1; padding: 8px 12px; background: var(--card); border: 1px solid var(--border);
+  border-radius: 8px; color: var(--text); font-size: 0.9rem;
+}
+.config-input:focus { outline: none; border-color: var(--accent); }
+
+/* Toggle stattrak */
+.toggle-wrap { display: flex; align-items: center; gap: 10px; }
+.toggle { position: relative; width: 38px; height: 22px; }
+.toggle input { opacity: 0; width: 0; height: 0; }
+.slider-t {
+  position: absolute; inset: 0; background: var(--card); border: 1px solid var(--border);
+  border-radius: 11px; cursor: pointer; transition: background .2s;
+}
+.slider-t::before {
+  content: ''; position: absolute; width: 16px; height: 16px; left: 2px; top: 2px;
+  background: var(--muted); border-radius: 50%; transition: transform .2s;
+}
+.toggle input:checked + .slider-t { background: rgba(240,168,0,0.2); border-color: var(--accent); }
+.toggle input:checked + .slider-t::before { transform: translateX(16px); background: var(--accent); }
+.toggle-label { font-size: 0.85rem; }
+.stattrak-text { color: #cf6a32; font-weight: 600; }
+
+.config-footer {
+  padding: 16px 20px; border-top: 1px solid var(--border);
+  display: flex; gap: 10px;
+}
+.btn-save {
+  flex: 1; padding: 12px; background: var(--accent); border: none; border-radius: 8px;
+  color: #000; font-size: 0.95rem; font-weight: 700; cursor: pointer; transition: background .2s;
+}
+.btn-save:hover { background: #ffbd00; }
+.btn-save:disabled { background: var(--border); color: var(--muted); cursor: not-allowed; }
+.btn-remove {
+  padding: 12px 16px; background: transparent; border: 1px solid #c0392b44;
+  color: #c0392b; border-radius: 8px; cursor: pointer; font-size: 0.9rem; transition: all .2s;
+}
+.btn-remove:hover { background: #c0392b22; }
+
+/* ── TOAST ── */
+.toast {
+  position: fixed; bottom: 24px; right: 24px; z-index: 9999;
+  background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+  padding: 14px 20px; font-size: 0.9rem; display: flex; align-items: center; gap: 10px;
+  transform: translateY(80px); opacity: 0; transition: all .3s;
+}
+.toast.show { transform: translateY(0); opacity: 1; }
+.toast.success { border-color: var(--fn); color: var(--fn); }
+.toast.error   { border-color: var(--bs); color: var(--bs); }
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<!-- ── PÁGINA DE LOGIN ── -->
+<div id="login-page">
+  <h1>CS2 <span>Skin</span> Configurator</h1>
+  <p>Faça login com sua conta Steam para configurar suas skins</p>
+  <a href="/auth/steam" class="btn-steam">
+    <svg viewBox="0 0 256 256" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="128" cy="128" r="128" fill="#171a21"/>
+      <path d="M128 48C84.1 48 48 84.1 48 128c0 37.8 26.2 69.6 61.5 78.2l22.5-55.6c-8.3-3.4-14.2-11.5-14.2-21 0-12.6 10.2-22.8 22.8-22.8s22.8 10.2 22.8 22.8c0 10.4-7 19.2-16.5 22l-21.4 52.8C153.4 199 178 168.5 178 132c0-3.3-.2-6.6-.6-9.8 8-3.6 17.3.4 20.8 8.4 3.5 8 .5 17.4-7 21.4C190.3 131.7 178 119 162 119c-12.6 0-22.8 10.2-22.8 22.8 0 8.8 5 16.5 12.4 20.4L128 208c-44.2 0-80-35.8-80-80s35.8-80 80-80z" fill="#c6d4df"/>
+    </svg>
+    Entrar com Steam
+  </a>
+  <p style="font-size:0.8rem; color: #3a3a5a;">Precisamos do seu SteamID para salvar suas skins no servidor</p>
+</div>
+
+<!-- ── APP PRINCIPAL ── -->
+<div id="app">
+  <header>
+    <div class="logo">CS2 <span>Skin</span> Config</div>
+    <div class="user-bar">
+      <img id="user-avatar" src="" alt="avatar">
+      <span class="user-name" id="user-name"></span>
+      <button class="btn-logout" id="btn-logout">Sair</button>
+    </div>
+  </header>
+
+  <div class="main-layout">
+    <!-- Sidebar categorias -->
+    <nav class="sidebar">
+      <div class="sidebar-title">Categorias</div>
+      <button class="cat-btn active" data-cat="rifles">🎯 Rifles</button>
+      <button class="cat-btn" data-cat="pistols">🔫 Pistolas</button>
+      <button class="cat-btn" data-cat="smgs">⚡ SMGs</button>
+      <button class="cat-btn" data-cat="heavy">💥 Pesadas</button>
+      <button class="cat-btn" data-cat="knives">🔪 Facas</button>
+      <button class="cat-btn" data-cat="gloves">🧤 Luvas</button>
+    </nav>
+
+    <!-- Grid de armas -->
+    <main class="weapons-panel">
+      <div class="section-head">
+        <h2 id="section-title">Rifles</h2>
+        <button class="btn-reset-all" id="btn-reset">Resetar tudo</button>
+      </div>
+      <div class="weapon-grid" id="weapon-grid"></div>
+    </main>
+
+    <!-- Painel de configuração -->
+    <aside class="config-panel">
+      <div class="config-empty" id="config-empty">
+        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1">
+          <path d="M12 3l1.5 5h5.5l-4.5 3.5 1.5 5-4-3-4 3 1.5-5-4.5-3.5h5.5z"/>
+        </svg>
+        <p>Selecione uma arma<br>para configurar a skin</p>
+      </div>
+
+      <div id="config-content" style="display:none; flex-direction:column; height:100%;">
+        <div class="config-content">
+          <div class="config-wname" id="config-wname">AK-47</div>
+
+          <!-- Busca de skins -->
+          <div class="skin-search-wrap">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            </svg>
+            <input class="skin-search" id="skin-search" type="text" placeholder="Buscar skin...">
+          </div>
+
+          <div class="skin-list" id="skin-list">
+            <div style="color:var(--muted);text-align:center;padding:20px;font-size:0.85rem">
+              Carregando skins...
+            </div>
+          </div>
+
+          <!-- Wear -->
+          <div class="config-section">
+            <div class="config-label">
+              Desgaste (Float)
+              <span id="wear-value-label">0.00 — Factory New</span>
+            </div>
+            <input type="range" class="wear-slider" id="wear-slider" min="0" max="100" value="0" step="1">
+            <div class="wear-labels">
+              <span style="color:var(--fn)">FN</span>
+              <span style="color:var(--mw)">MW</span>
+              <span style="color:var(--ft)">FT</span>
+              <span style="color:var(--ww)">WW</span>
+              <span style="color:var(--bs)">BS</span>
+            </div>
+          </div>
+
+          <!-- Seed e Nametag -->
+          <div class="config-section">
+            <div class="config-row">
+              <div style="flex:1">
+                <div class="config-label">Pattern Seed</div>
+                <input class="config-input" id="seed-input" type="number" min="0" max="1000" value="0" placeholder="0–1000">
+              </div>
+              <div style="flex:1">
+                <div class="config-label">Nametag</div>
+                <input class="config-input" id="nametag-input" type="text" maxlength="20" placeholder="Opcional">
+              </div>
+            </div>
+          </div>
+
+          <!-- StatTrak -->
+          <div class="config-section">
+            <div class="toggle-wrap">
+              <label class="toggle">
+                <input type="checkbox" id="stattrak-toggle">
+                <span class="slider-t"></span>
+              </label>
+              <span class="toggle-label"><span class="stattrak-text">StatTrak™</span> ativado</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="config-footer">
+          <button class="btn-save" id="btn-save">💾 Salvar</button>
+          <button class="btn-remove" id="btn-remove">✕</button>
+        </div>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ─── Dados das armas ──────────────────────────────────────────────────────────
+const CATEGORIES = {
+  rifles: {
+    label: 'Rifles',
+    weapons: [
+      { name:'AK-47',     defindex:7,  img:'weapon_ak47'           },
+      { name:'M4A4',      defindex:16, img:'weapon_m4a1'           },
+      { name:'M4A1-S',    defindex:60, img:'weapon_m4a1_silencer'  },
+      { name:'AWP',       defindex:9,  img:'weapon_awp'            },
+      { name:'SG 553',    defindex:39, img:'weapon_sg556'          },
+      { name:'AUG',       defindex:8,  img:'weapon_aug'            },
+      { name:'Galil AR',  defindex:13, img:'weapon_galilar'        },
+      { name:'FAMAS',     defindex:10, img:'weapon_famas'          },
+      { name:'SSG 08',    defindex:40, img:'weapon_ssg08'          },
+      { name:'G3SG1',     defindex:11, img:'weapon_g3sg1'          },
+      { name:'SCAR-20',   defindex:38, img:'weapon_scar20'         },
+    ]
+  },
+  pistols: {
+    label: 'Pistolas',
+    weapons: [
+      { name:'Desert Eagle',  defindex:1,  img:'weapon_deagle'        },
+      { name:'Glock-18',      defindex:4,  img:'weapon_glock'         },
+      { name:'USP-S',         defindex:61, img:'weapon_usp_silencer'  },
+      { name:'P2000',         defindex:32, img:'weapon_hkp2000'       },
+      { name:'P250',          defindex:36, img:'weapon_p250'          },
+      { name:'Five-SeveN',    defindex:3,  img:'weapon_fiveseven'     },
+      { name:'Tec-9',         defindex:30, img:'weapon_tec9'          },
+      { name:'CZ75-Auto',     defindex:63, img:'weapon_cz75a'         },
+      { name:'R8 Revolver',   defindex:64, img:'weapon_revolver'      },
+      { name:'Dual Berettas', defindex:2,  img:'weapon_elite'         },
+    ]
+  },
+  smgs: {
+    label: 'SMGs',
+    weapons: [
+      { name:'MP9',     defindex:34, img:'weapon_mp9'    },
+      { name:'MAC-10',  defindex:17, img:'weapon_mac10'  },
+      { name:'MP7',     defindex:33, img:'weapon_mp7'    },
+      { name:'MP5-SD',  defindex:23, img:'weapon_mp5sd'  },
+      { name:'UMP-45',  defindex:24, img:'weapon_ump45'  },
+      { name:'P90',     defindex:19, img:'weapon_p90'    },
+      { name:'PP-Bizon',defindex:26, img:'weapon_bizon'  },
+    ]
+  },
+  heavy: {
+    label: 'Pesadas',
+    weapons: [
+      { name:'Nova',      defindex:35, img:'weapon_nova'     },
+      { name:'MAG-7',     defindex:27, img:'weapon_mag7'     },
+      { name:'XM1014',    defindex:25, img:'weapon_xm1014'   },
+      { name:'Sawed-Off', defindex:29, img:'weapon_sawedoff' },
+      { name:'M249',      defindex:14, img:'weapon_m249'     },
+      { name:'Negev',     defindex:28, img:'weapon_negev'    },
+    ]
+  },
+  knives: {
+    label: 'Facas',
+    isKnife: true,
+    weapons: [
+      { name:'Bayonet',          defindex:500, knife:'weapon_bayonet'              },
+      { name:'Flip Knife',       defindex:505, knife:'weapon_knife_flip'           },
+      { name:'Gut Knife',        defindex:506, knife:'weapon_knife_gut'            },
+      { name:'Karambit',         defindex:507, knife:'weapon_knife_karambit'       },
+      { name:'M9 Bayonet',       defindex:508, knife:'weapon_knife_m9_bayonet'     },
+      { name:'Huntsman Knife',   defindex:509, knife:'weapon_knife_tactical'       },
+      { name:'Falchion Knife',   defindex:512, knife:'weapon_knife_falchion'       },
+      { name:'Bowie Knife',      defindex:514, knife:'weapon_knife_survival_bowie' },
+      { name:'Butterfly Knife',  defindex:515, knife:'weapon_knife_butterfly'      },
+      { name:'Shadow Daggers',   defindex:516, knife:'weapon_knife_push'           },
+      { name:'Paracord Knife',   defindex:517, knife:'weapon_knife_cord'           },
+      { name:'Survival Knife',   defindex:518, knife:'weapon_knife_canis'          },
+      { name:'Ursus Knife',      defindex:519, knife:'weapon_knife_ursus'          },
+      { name:'Nomad Knife',      defindex:520, knife:'weapon_knife_outdoor'        },
+      { name:'Skeleton Knife',   defindex:521, knife:'weapon_knife_skeleton'       },
+      { name:'Stiletto Knife',   defindex:522, knife:'weapon_knife_stiletto'       },
+      { name:'Talon Knife',      defindex:523, knife:'weapon_knife_widowmaker'     },
+    ]
+  },
+  gloves: {
+    label: 'Luvas',
+    isGlove: true,
+    weapons: [
+      { name:'Bloodhound Gloves', defindex:4725 },
+      { name:'Sport Gloves',      defindex:5027 },
+      { name:'Driver Gloves',     defindex:5028 },
+      { name:'Hand Wraps',        defindex:5029 },
+      { name:'Moto Gloves',       defindex:5030 },
+      { name:'Specialist Gloves', defindex:5031 },
+      { name:'Hydra Gloves',      defindex:5032 },
+    ]
+  },
+};
+
+// Mapeamento weapon.id → defindex (para filtrar skins da API)
+const WID_TO_DEF = {
+  weapon_deagle:1, weapon_elite:2, weapon_fiveseven:3, weapon_glock:4,
+  weapon_ak47:7, weapon_aug:8, weapon_awp:9, weapon_famas:10,
+  weapon_g3sg1:11, weapon_galilar:13, weapon_m249:14, weapon_m4a1:16,
+  weapon_mac10:17, weapon_p90:19, weapon_mp5sd:23, weapon_ump45:24,
+  weapon_xm1014:25, weapon_bizon:26, weapon_mag7:27, weapon_negev:28,
+  weapon_sawedoff:29, weapon_tec9:30, weapon_hkp2000:32, weapon_mp7:33,
+  weapon_mp9:34, weapon_nova:35, weapon_p250:36, weapon_scar20:38,
+  weapon_sg556:39, weapon_ssg08:40, weapon_m4a1_silencer:60,
+  weapon_usp_silencer:61, weapon_cz75a:63, weapon_revolver:64,
+  // Facas
+  weapon_bayonet:500, weapon_knife_flip:505, weapon_knife_gut:506,
+  weapon_knife_karambit:507, weapon_knife_m9_bayonet:508,
+  weapon_knife_tactical:509, weapon_knife_falchion:512,
+  weapon_knife_survival_bowie:514, weapon_knife_butterfly:515,
+  weapon_knife_push:516, weapon_knife_cord:517, weapon_knife_canis:518,
+  weapon_knife_ursus:519, weapon_knife_outdoor:520, weapon_knife_skeleton:521,
+  weapon_knife_stiletto:522, weapon_knife_widowmaker:523,
+  // Luvas
+  studded_bloodhound_gloves:4725, sporty_gloves:5027, slick_gloves:5028,
+  handwrap_leathery:5029, motorcycle_gloves:5030, specialist_gloves:5031,
+  studded_hydra_gloves:5032,
+};
+
+// ─── Estado global ────────────────────────────────────────────────────────────
+let user        = null;
+let savedSkins  = {};  // defindex → db row
+let savedKnife  = null;
+let savedGloves = null;
+let allSkins    = [];  // da API ByMykel
+let currentCat  = 'rifles';
+let selectedWeapon = null;
+let selectedSkin   = null;
+
+// ─── Utilitários ──────────────────────────────────────────────────────────────
+function wearLabel(v) {
+  if (v <= 0.07) return 'Factory New';
+  if (v <= 0.15) return 'Minimal Wear';
+  if (v <= 0.38) return 'Field-Tested';
+  if (v <= 0.45) return 'Well-Worn';
+  return 'Battle-Scarred';
+}
+function wearClass(v) {
+  if (v <= 0.07) return 'wear-fn';
+  if (v <= 0.15) return 'wear-mw';
+  if (v <= 0.38) return 'wear-ft';
+  if (v <= 0.45) return 'wear-ww';
+  return 'wear-bs';
+}
+function wearShort(v) {
+  if (v <= 0.07) return 'FN';
+  if (v <= 0.15) return 'MW';
+  if (v <= 0.38) return 'FT';
+  if (v <= 0.45) return 'WW';
+  return 'BS';
+}
+
+function weaponImg(imgName) {
+  return `https://raw.githubusercontent.com/nicklvsa/cs-weapons/master/weapons/${imgName}.png`;
+}
+
+function showToast(msg, type = 'success') {
+  const t = document.getElementById('toast');
+  t.textContent = type === 'success' ? '✓  ' + msg : '✕  ' + msg;
+  t.className = `toast show ${type}`;
+  setTimeout(() => t.className = 'toast', 2800);
+}
+
+async function api(method, url, body) {
+  const opts = { method, headers: { 'Content-Type': 'application/json' } };
+  if (body) opts.body = JSON.stringify(body);
+  const r = await fetch(url, opts);
+  return r.json();
+}
+
+// ─── Carregar banco de skins (API pública) ────────────────────────────────────
+async function loadSkinsDB() {
+  const CACHE_KEY = 'cs2skins_db_v2';
+  const cached = localStorage.getItem(CACHE_KEY);
+  if (cached) { allSkins = JSON.parse(cached); return; }
+  try {
+    const r = await fetch('https://raw.githubusercontent.com/ByMykel/CSGO-API/main/public/api/en/skins.json');
+    allSkins = await r.json();
+    localStorage.setItem(CACHE_KEY, JSON.stringify(allSkins));
+  } catch { allSkins = []; }
+}
+
+// ─── Carregar skins salvas do usuário ─────────────────────────────────────────
+async function loadUserSkins() {
+  const data = await api('GET', `/api/skins/${user.steamid}`);
+  savedSkins  = {};
+  savedKnife  = data.knife;
+  savedGloves = data.gloves;
+  for (const s of data.skins) savedSkins[s.weapon_defindex] = s;
+}
+
+// ─── Renderizar armas ─────────────────────────────────────────────────────────
+function renderWeapons() {
+  const cat = CATEGORIES[currentCat];
+  document.getElementById('section-title').textContent = cat.label;
+  const grid = document.getElementById('weapon-grid');
+  grid.innerHTML = '';
+
+  for (const w of cat.weapons) {
+    const saved = savedSkins[w.defindex];
+    const card  = document.createElement('div');
+    card.className = `weapon-card${saved ? ' has-skin' : ''}${selectedWeapon?.defindex === w.defindex ? ' selected' : ''}`;
+
+    let skinName = '';
+    if (saved && saved.weapon_paint_id > 0) {
+      const sk = allSkins.find(s => String(s.paint_index) === String(saved.weapon_paint_id));
+      skinName = sk ? sk.name.split('|')[1]?.trim() || sk.name : `Paint #${saved.weapon_paint_id}`;
+    }
+
+    const wearVal = saved ? saved.weapon_wear : 0;
+    const badge   = saved && saved.weapon_paint_id > 0
+      ? `<div class="wear-badge ${wearClass(wearVal)}">${wearShort(wearVal)}</div>`
+      : '';
+
+    card.innerHTML = `
+      ${badge}
+      <img src="${weaponImg(w.img || 'weapon_ak47')}" alt="${w.name}" onerror="this.src='data:image/svg+xml,<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'80\' height=\'40\'><text y=\'30\' font-size=\'24\' fill=\'%236b6b8a\'>🔫</text></svg>'">
+      <div class="wname">${w.name}</div>
+      <div class="wskin">${skinName || '—'}</div>
+    `;
+    card.addEventListener('click', () => selectWeapon(w));
+    grid.appendChild(card);
+  }
+}
+
+// ─── Selecionar arma ──────────────────────────────────────────────────────────
+function selectWeapon(w) {
+  selectedWeapon = w;
+  selectedSkin   = null;
+  renderWeapons();
+  openConfigPanel(w);
+}
+
+function openConfigPanel(w) {
+  document.getElementById('config-empty').style.display   = 'none';
+  document.getElementById('config-content').style.display = 'flex';
+  document.getElementById('config-wname').textContent      = w.name;
+
+  // Preencher com dados salvos
+  const saved = savedSkins[w.defindex];
+  const wear  = saved ? saved.weapon_wear : 0;
+  document.getElementById('wear-slider').value   = Math.round(wear * 100);
+  document.getElementById('wear-value-label').textContent = `${wear.toFixed(2)} — ${wearLabel(wear)}`;
+  document.getElementById('seed-input').value    = saved ? saved.weapon_seed    : 0;
+  document.getElementById('nametag-input').value = saved ? saved.weapon_nametag : '';
+  document.getElementById('stattrak-toggle').checked = saved ? !!saved.weapon_stattrak : false;
+
+  if (saved && saved.weapon_paint_id > 0) {
+    selectedSkin = allSkins.find(s => String(s.paint_index) === String(saved.weapon_paint_id)) || null;
+  }
+
+  renderSkinList('');
+  document.getElementById('skin-search').value = '';
+}
+
+// ─── Renderizar lista de skins ────────────────────────────────────────────────
+function renderSkinList(query) {
+  if (!selectedWeapon) return;
+  const list = document.getElementById('skin-list');
+
+  // Filtrar skins pela arma selecionada
+  const weaponId = Object.keys(WID_TO_DEF).find(k => WID_TO_DEF[k] === selectedWeapon.defindex);
+  let filtered = allSkins.filter(s => {
+    if (!s.weapon?.id) return false;
+    const def = WID_TO_DEF[s.weapon.id];
+    return def === selectedWeapon.defindex;
+  });
+
+  if (query) {
+    const q = query.toLowerCase();
+    filtered = filtered.filter(s => s.name.toLowerCase().includes(q));
+  }
+
+  if (filtered.length === 0) {
+    list.innerHTML = '<div style="color:var(--muted);text-align:center;padding:20px;font-size:0.85rem">Nenhuma skin encontrada</div>';
+    return;
+  }
+
+  list.innerHTML = '';
+
+  // Opção "Sem skin"
+  const none = document.createElement('div');
+  none.className = `skin-item${!selectedSkin ? ' selected' : ''}`;
+  none.innerHTML = `
+    <div style="width:60px;height:40px;background:var(--card);border-radius:4px;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:1.2rem">🚫</div>
+    <div class="skin-info"><div class="sname">Padrão (sem skin)</div><div class="spaint">paint_id: 0</div></div>
+  `;
+  none.addEventListener('click', () => { selectedSkin = null; renderSkinList(document.getElementById('skin-search').value); });
+  list.appendChild(none);
+
+  for (const sk of filtered.slice(0, 80)) {
+    const div = document.createElement('div');
+    div.className = `skin-item${selectedSkin?.id === sk.id ? ' selected' : ''}`;
+    const color = sk.rarity?.color || '#ccc';
+    div.innerHTML = `
+      <img src="${sk.image}" alt="${sk.name}" loading="lazy" onerror="this.style.opacity='.2'">
+      <div class="skin-info">
+        <div class="sname">${sk.name}</div>
+        <div class="spaint">paint: ${sk.paint_index}</div>
+      </div>
+      <div class="rarity-dot" style="background:${color}"></div>
+    `;
+    div.addEventListener('click', () => { selectedSkin = sk; renderSkinList(document.getElementById('skin-search').value); });
+    list.appendChild(div);
+  }
+}
+
+// ─── Salvar skin ──────────────────────────────────────────────────────────────
+async function saveSkin() {
+  if (!selectedWeapon || !user) return;
+  const cat    = CATEGORIES[currentCat];
+  const wear   = parseInt(document.getElementById('wear-slider').value) / 100;
+  const seed   = parseInt(document.getElementById('seed-input').value) || 0;
+  const tag    = document.getElementById('nametag-input').value;
+  const stattrak = document.getElementById('stattrak-toggle').checked;
+  const paintId  = selectedSkin ? parseInt(selectedSkin.paint_index) : 0;
+
+  const btn = document.getElementById('btn-save');
+  btn.disabled = true;
+  btn.textContent = 'Salvando...';
+
+  let ok;
+  if (cat.isKnife) {
+    // Salva faca + skin da faca
+    const knifeRes = await api('PUT', `/api/skins/${user.steamid}/knife`, { knife: selectedWeapon.knife });
+    const skinRes  = await api('PUT', `/api/skins/${user.steamid}/weapon`, {
+      weapon_defindex: selectedWeapon.defindex, weapon_paint_id: paintId,
+      weapon_wear: wear, weapon_seed: seed, weapon_stattrak: stattrak, weapon_nametag: tag,
+    });
+    ok = knifeRes.ok && skinRes.ok;
+    if (ok) savedKnife = { steamid: user.steamid, knife: selectedWeapon.knife };
+  } else if (cat.isGlove) {
+    const res = await api('PUT', `/api/skins/${user.steamid}/gloves`, {
+      weapon_defindex: selectedWeapon.defindex, weapon_paint_id: paintId,
+      weapon_wear: wear, weapon_seed: seed,
+    });
+    ok = res.ok;
+    if (ok) savedGloves = { steamid: user.steamid, weapon_defindex: selectedWeapon.defindex, weapon_paint_id: paintId, weapon_wear: wear, weapon_seed: seed };
+  } else {
+    const res = await api('PUT', `/api/skins/${user.steamid}/weapon`, {
+      weapon_defindex: selectedWeapon.defindex, weapon_paint_id: paintId,
+      weapon_wear: wear, weapon_seed: seed, weapon_stattrak: stattrak, weapon_nametag: tag,
+    });
+    ok = res.ok;
+  }
+
+  if (ok) {
+    savedSkins[selectedWeapon.defindex] = {
+      weapon_defindex: selectedWeapon.defindex, weapon_paint_id: paintId,
+      weapon_wear: wear, weapon_seed: seed, weapon_stattrak: stattrak, weapon_nametag: tag,
+    };
+    showToast('Skin salva! Reconecte ao servidor para aplicar.');
+    renderWeapons();
+  } else {
+    showToast('Erro ao salvar skin', 'error');
+  }
+
+  btn.disabled = false;
+  btn.textContent = '💾 Salvar';
+}
+
+// ─── Remover skin ─────────────────────────────────────────────────────────────
+async function removeSkin() {
+  if (!selectedWeapon || !user) return;
+  const res = await api('DELETE', `/api/skins/${user.steamid}/weapon/${selectedWeapon.defindex}`);
+  if (res.ok) {
+    delete savedSkins[selectedWeapon.defindex];
+    selectedSkin = null;
+    showToast('Skin removida.');
+    renderWeapons();
+    openConfigPanel(selectedWeapon);
+  } else {
+    showToast('Erro ao remover', 'error');
+  }
+}
+
+// ─── Resetar tudo ─────────────────────────────────────────────────────────────
+async function resetAll() {
+  if (!confirm('Remover TODAS as skins configuradas?')) return;
+  const res = await api('DELETE', `/api/skins/${user.steamid}/reset`);
+  if (res.ok) {
+    savedSkins = {}; savedKnife = null; savedGloves = null;
+    selectedWeapon = null; selectedSkin = null;
+    document.getElementById('config-empty').style.display   = 'flex';
+    document.getElementById('config-content').style.display = 'none';
+    renderWeapons();
+    showToast('Todas as skins foram removidas.');
+  }
+}
+
+// ─── Eventos ──────────────────────────────────────────────────────────────────
+document.querySelectorAll('.cat-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    currentCat = btn.dataset.cat;
+    selectedWeapon = null;
+    document.getElementById('config-empty').style.display   = 'flex';
+    document.getElementById('config-content').style.display = 'none';
+    renderWeapons();
+  });
+});
+
+document.getElementById('wear-slider').addEventListener('input', e => {
+  const v = e.target.value / 100;
+  document.getElementById('wear-value-label').textContent = `${v.toFixed(2)} — ${wearLabel(v)}`;
+});
+
+document.getElementById('skin-search').addEventListener('input', e => {
+  renderSkinList(e.target.value);
+});
+
+document.getElementById('btn-save').addEventListener('click', saveSkin);
+document.getElementById('btn-remove').addEventListener('click', removeSkin);
+document.getElementById('btn-reset').addEventListener('click', resetAll);
+
+document.getElementById('btn-logout').addEventListener('click', async () => {
+  await api('POST', '/auth/logout');
+  location.reload();
+});
+
+// ─── Init ─────────────────────────────────────────────────────────────────────
+async function init() {
+  user = await api('GET', '/api/me');
+
+  if (!user) {
+    document.getElementById('login-page').style.display = 'flex';
+    return;
+  }
+
+  document.getElementById('login-page').style.display = 'none';
+  document.getElementById('app').style.display        = 'flex';
+  document.getElementById('user-name').textContent    = user.displayName;
+  document.getElementById('user-avatar').src          = user.avatar;
+
+  await Promise.all([loadSkinsDB(), loadUserSkins()]);
+  renderWeapons();
+}
+
+init();
+</script>
+</body>
+</html>

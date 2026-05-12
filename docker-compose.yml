@@ -1,0 +1,78 @@
+services:
+  cs2:
+    build:
+      context: ./cs2
+    platform: linux/amd64
+    container_name: cs2_server
+    restart: unless-stopped
+    stdin_open: true
+    tty: true
+    env_file: .env
+    environment:
+      MYSQL_HOST: mysql
+    ports:
+      - "27015:27015/udp"
+      - "27015:27015/tcp"
+      - "27020:27020/udp"
+    volumes:
+      - cs2_data:/home/steam/cs2
+      - css_configs:/home/steam/cs2/game/csgo/addons/counterstrikesharp/configs
+    depends_on:
+      mysql:
+        condition: service_healthy
+    networks: [cs2net]
+
+  mysql:
+    image: mysql:8.0
+    container_name: cs2_mysql
+    restart: unless-stopped
+    env_file: .env
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    networks: [cs2net]
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  webapp:
+    build:
+      context: ./webapp
+    container_name: cs2_webapp
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      PORT: 3000
+      MYSQL_HOST: mysql
+      MYSQL_PORT: 3306
+      CSS_ADMINS_PATH: /cs2-configs/admins.json
+    volumes:
+      - css_configs:/cs2-configs:rw
+    depends_on:
+      mysql:
+        condition: service_healthy
+    networks: [cs2net]
+
+  nginx:
+    image: nginx:alpine
+    container_name: cs2_nginx
+    restart: unless-stopped
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on: [webapp]
+    networks: [cs2net]
+
+networks:
+  cs2net:
+    driver: bridge
+
+volumes:
+  cs2_data:
+  mysql_data:
+  css_configs:
